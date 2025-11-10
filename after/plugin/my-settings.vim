@@ -6,7 +6,7 @@ augroup highlight_yank
 augroup END
 
 
-autocmd BufReadPre,FileReadPre *.c setlocal shiftwidth=2 tabstop=2 colorcolumn=120
+autocmd BufReadPre,FileReadPre *.c setlocal shiftwidth=4 tabstop=4 colorcolumn=120
 
 " autocmd BufReadPre,FileReadPre *.php setlocal colorcolumn=120
 

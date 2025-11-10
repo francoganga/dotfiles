@@ -28,7 +28,7 @@ local augroup = vim.api.nvim_create_augroup("LspFormatting", {})
 
 local on_attach = function(client, bufnr)
 
-    if client.supports_method("textDocument/formatting") then
+    if client:supports_method("textDocument/formatting") then
         vim.api.nvim_clear_autocmds({ group = augroup, buffer = bufnr })
         -- vim.api.nvim_create_autocmd("BufWritePre", {
         --     group = augroup,
@@ -108,15 +108,6 @@ nvim_lsp.gopls.setup{
     --         }
     --     }
     -- }
-}
-
-nvim_lsp.volar.setup {
-    -- on_new_config = function(new_config, new_root_dir)
-    --     new_config.init_options.typescript.serverPath = get_typescript_server_path(new_root_dir)
-    -- end,
-    on_attach = on_attach,
-    filetypes = {'typescript', 'javascript', 'vue', 'json'},
-    cmd = {"vue-language-server", "--stdio"}
 }
 
 nvim_lsp.elixirls.setup {

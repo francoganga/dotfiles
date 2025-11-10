@@ -6,7 +6,7 @@ vim.g.maplocalleader = ' '
 vim.api.nvim_set_keymap('n', ',h', ':noh<cr>', { noremap = true, silent = true })
 
 vim.api.nvim_set_keymap('n', ',o', ':only<cr>:tabonly<cr>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap('n', ',O', ':lua require("utils").close_all()<CR>', { noremap = true, silent = true })
+vim.api.nvim_set_keymap('n', ',O', ':%bd!|e#|bd#<cr>', { noremap = true, silent = true })
 
 
 -- vim.api.nvim_set_keymap('n', '<C-h>', '<C-w>h', { noremap = true, silent = true })
@@ -71,7 +71,7 @@ vim.api.nvim_set_keymap('n', 'T', ':tabnew<cr>', { noremap = true})
 
 vim.api.nvim_set_keymap('x', '<leader>g', ':norm! ', { noremap = true})
 
-vim.api.nvim_set_keymap('n', '<C-s>', ':w<cr>', { noremap = true})
+vim.api.nvim_set_keymap('n', '<C-s>', ':noau w<cr>', { noremap = true})
 
 -- Harpoon
 vim.api.nvim_set_keymap('n', '<leader>a', [[<Cmd>lua require("harpoon.mark").add_file()<CR>]], { noremap = true })
@@ -118,11 +118,10 @@ vim.api.nvim_set_keymap('n', ',t', ':vs<cr>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', ',z', ':ZenMode<cr>', { noremap = true, silent = true })
 
 vim.keymap.set('n', '<space>st', function()
-    local bufs = vim.fn.getbufinfo()
+    local bufs = vim.fn.getbufinfo({bufloaded = 1})
     local terms = {}
 
     for _, buf in ipairs(bufs) do
-
         if string.sub(buf.name,1, 7) == "term://" then
             table.insert(terms, buf.bufnr)
         end
@@ -142,3 +141,4 @@ vim.keymap.set('n', '<space>st', function()
     vim.api.nvim_win_set_height(0, 15)
 end)
 
+vim.api.nvim_set_keymap('n', '<leader><leader>', '<cmd>Telescope buffers<CR>', { noremap = true, silent = true })

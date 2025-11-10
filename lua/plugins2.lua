@@ -41,18 +41,18 @@ require("lazy").setup({
       dependencies = { { "echasnovski/mini.icons", opts = {} } },
       -- dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if prefer nvim-web-devicons
       config = function()
-
+  
           require("oil").setup({
               keymaps = {
                   ["g?"] = "actions.show_help",
-                  ["l"] = "actions.select",
+                  ["<CR>"] = "actions.select",
                   ["<C-s>"] = { "actions.select", opts = { vertical = true }, desc = "Open the entry in a vertical split" },
                   ["<C-h>"] = { "actions.select", opts = { horizontal = true }, desc = "Open the entry in a horizontal split" },
                   ["<C-t>"] = { "actions.select", opts = { tab = true }, desc = "Open the entry in new tab" },
                   ["<C-p>"] = "actions.preview",
                   ["<C-c>"] = "actions.close",
                   ["<C-l>"] = "actions.refresh",
-                  ["h"] = "actions.parent",
+                  ["-"] = "actions.parent",
                   ["_"] = "actions.open_cwd",
                   ["`"] = "actions.cd",
                   ["~"] = { "actions.cd", opts = { scope = "tab" }, desc = ":tcd to the current oil directory", mode = "n" },
@@ -61,9 +61,9 @@ require("lazy").setup({
                   ["g."] = "actions.toggle_hidden",
                   ["g\\"] = "actions.toggle_trash",
               },
-
+  
           })
-
+  
       end
   },
   -- "tamago324/lir.nvim",
@@ -71,7 +71,7 @@ require("lazy").setup({
   --     require'lir.git_status'.setup()
   -- end },
   "nvim-lua/plenary.nvim",
-  --"kyazdani42/nvim-web-devicons",
+  -- "nvim-tree/nvim-web-devicons",
   "tamago324/nlsp-settings.nvim",
   "hrsh7th/cmp-nvim-lsp-signature-help",
   "onsails/lspkind-nvim",
@@ -117,7 +117,7 @@ require("lazy").setup({
 
   --    end
   --},
-  --"unblevable/quick-scope",
+  "unblevable/quick-scope",
   "ThePrimeagen/harpoon",
   { "catppuccin/nvim", name = "catppuccin" },
   "mfussenegger/nvim-dap",
@@ -127,9 +127,6 @@ require("lazy").setup({
   },
   "theHamsta/nvim-dap-virtual-text",
   "leoluz/nvim-dap-go",
-  { "simrat39/symbols-outline.nvim", config = function()
-      require("symbols-outline").setup()
-  end},
   {
       'Exafunction/codeium.vim',
       config = function ()
@@ -144,9 +141,6 @@ require("lazy").setup({
   "mbbill/undotree",
   "joerdav/templ.vim",
     "folke/zen-mode.nvim",
-    'tpope/vim-dadbod',
-    'kristijanhusak/vim-dadbod-ui',
-    'kristijanhusak/vim-dadbod-completion',
     {
         "vhyrro/luarocks.nvim",
         priority = 1000,
@@ -172,6 +166,17 @@ require("lazy").setup({
             "nvim-telescope/telescope.nvim", -- optional
         },
         config = true
+    },
+    'leafOfTree/vim-svelte-plugin',
+    -- Amp Plugin
+    {
+        "sourcegraph/amp.nvim",
+        branch = "main", 
+        lazy = false,
+        opts = { auto_start = true, log_level = "info" },
+        config = function()
+            require('amp').setup({ auto_start = true, log_level = "info" })
+        end
     }
 })
 

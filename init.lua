@@ -63,7 +63,7 @@ vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
     }
 )
 
-vim.diagnostic.config({virtual_lines = true})
+--vim.diagnostic.config({virtual_lines = true})
 
 
 vim.cmd([[
@@ -82,6 +82,7 @@ vim.cmd([[
     cnoreabbrev E e
     cnoreabbrev Tabnew tabnew
     cnoreabbrev Vs vs
+    cnoreabbrev Sp sp
 ]])
 
 vim.cmd([[
