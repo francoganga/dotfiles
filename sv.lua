@@ -113,18 +113,22 @@ local plugins = {
             })
         end
     },
-    "echasnovski/mini.align",
+    { "echasnovski/mini.align", config = function()
+        require('mini.align').setup({})
+    end} ,
     "Tetralux/odin.vim",
     "mattn/emmet-vim",
     --"cohama/lexima.vim",
     { "EdenEast/nightfox.nvim" },
     'rescript-lang/vim-rescript',
+    "unblevable/quick-scope",
 }
 
 
 require("lazy").setup(plugins, opts)
 
 
+vim.opt.path = "**"
 vim.opt.swapfile = false
 vim.opt.wrap = true
 vim.opt.hidden = true
@@ -167,8 +171,9 @@ vim.api.nvim_set_keymap('i', 'kj',  '<Esc>', { noremap = true, silent = true })
 
 vim.api.nvim_set_keymap('n', 'mm',  'mM', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader>m',  '`M', { noremap = true, silent = true })
-vim.api.nvim_set_keymap('n', 'K',  '<NOP>', { noremap = true, silent = true })
+--vim.api.nvim_set_keymap('n', 'K',  '<NOP>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader>f', "<cmd>lua require'fzf-lua'.files()<CR>", { noremap = true, silent = true })
+vim.api.nvim_set_keymap('n', '<leader><leader>', "<cmd>lua require'fzf-lua'.buffers()<CR>", { noremap = true, silent = true })
 
 vim.api.nvim_set_keymap('n', '<leader>h', "<C-w>h", { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader>j', "<C-w>j", { noremap = true, silent = true })
@@ -184,21 +189,88 @@ vim.keymap.set('n', ',g', ':G<cr>:only<cr>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('v', '<', '<gv', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('v', '>', '>gv', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '\'', '`', { noremap = true, silent = true })
+vim.api.nvim_set_keymap('t', '<esc><esc>', '<C-\\><C-n>', { noremap = true, silent = true})
+vim.keymap.set('n', 'j', 'gj', { noremap = true })
+vim.keymap.set('n', 'k', 'gk', { noremap = true })
+
+local servers = {
+    go = "gopls"
+}
+
+vim.keymap.set('n', '<leader>l', function()
+    local ft = vim.bo.filetype
+
+    local server = servers[ft]
+
+    if server ~= nil then
+        if vim.lsp.is_enabled(server) then
+            vim.lsp.enable(server, false)
+        else
+            vim.lsp.enable(server)
+        end
+    end
+
+end, { noremap = true, silent = true})
+
+vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { noremap = true, silent = true })
+vim.keymap.set('n', 'gr', vim.lsp.buf.references, { noremap = true, silent = true })
+-- vim.keymap.set('n', 'K', vim.lsp.buf.hover, { noremap = true, silent = true })
+vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, { noremap = true, silent = true })
+vim.diagnostic.config({ virtual_lines = true })
 
 vim.api.nvim_create_autocmd('TermOpen', {
     group = vim.api.nvim_create_augroup('custom_terminal', { clear = true }),
     callback = function()
         vim.opt.number = false
         vim.opt.relativenumber = false
+        vim.opt.cuc = false
+    end
+})
+
+vim.api.nvim_create_autocmd('BufEnter', {
+    group = vim.api.nvim_create_augroup('python_settings', { clear = true }),
+    pattern = "*.py",
+    callback = function()
+        vim.opt.tabstop = 4
+        vim.opt.shiftwidth = 4
     end
 })
 
 vim.keymap.set('n', '<space>st', function()
-    vim.cmd.vnew()
-    vim.cmd.term()
+    local bufs = vim.fn.getbufinfo({ bufloaded = 1 })
+    local terms = {}
+
+    for _, buf in ipairs(bufs) do
+        if vim.b[buf.bufnr].st then
+            if string.sub(buf.name,1, 7) == "term://" then
+                table.insert(terms, buf.bufnr)
+            end
+        end
+    end
+
+    local wins = vim.fn.win_findbuf(terms[1])
+
+    if #wins > 0 then
+        vim.api.nvim_win_call(wins[1], function()
+            vim.cmd("normal! G")
+        end)
+
+        return
+    end
+
+
+    vim.cmd.split()
+
+    if #terms >= 1 then
+        -- TODO: clear terminals
+        vim.api.nvim_set_current_buf(terms[1])
+    else
+        vim.cmd.term()
+        vim.b.st = true
+    end
+
     vim.cmd.wincmd("J")
     vim.api.nvim_win_set_height(0, 15)
-    vim.api.nvim_buf_set_mark(0, "A", 1, 0, {})
 end)
 
 
@@ -234,3 +306,15 @@ vim.cmd([[
 
 
 vim.cmd("colorscheme carbonfox")
+
+
+vim.lsp.config['gopls'] = {
+    -- Command and arguments to start the server.
+    cmd = { 'gopls' },
+
+    -- Filetypes to automatically attach to.
+    filetypes = { 'go' },
+}
+
+vim.api.nvim_set_hl(0, "CursorLine", { bg = "#1f5891", force = true })
+vim.api.nvim_set_hl(0, "Visual", { bg = "#1f5891", force = true })
